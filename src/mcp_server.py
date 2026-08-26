@@ -838,7 +838,7 @@ async def _generate_invoice_html(booking_id: str, email_address: str) -> tuple[b
     )
 
     # Use GitHub raw assets in emails so they load reliably in external mail clients regardless of environment.
-    img_prefix_val = "https://raw.githubusercontent.com/Akhil-0412/Olivia-Hotel-Receptionist/main/assets/images/"
+    img_prefix_val = "https://raw.githubusercontent.com/Akhil-0412/Crown-Crest-Hotel/main/assets/images/"
 
     room_amenities: list[str] = []
     if room_key != "standard_twin":
