@@ -159,25 +159,21 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (!room) return;
 
-    const handleDataReceived = (payload: Uint8Array, participant?: any) => {
-      try {
-        const text = new TextDecoder().decode(payload);
-        const data = JSON.parse(text);
-        if (data.type === "transcript") {
-          if (data.speaker === "user") {
-            setUserCaption(data.text);
+    const handleTranscription = (segments: any[], participant?: any) => {
+      for (const segment of segments) {
+        if (segment.text && segment.text.trim().length > 0) {
+          if (participant?.isLocal) {
+            setUserCaption(segment.text);
           } else {
-            setAiCaption(data.text);
+            setAiCaption(segment.text);
           }
         }
-      } catch (e) {
-        // Ignored if non-json
       }
     };
 
-    room.on(RoomEvent.DataReceived, handleDataReceived);
+    room.on(RoomEvent.TranscriptionReceived, handleTranscription);
     return () => {
-      room.off(RoomEvent.DataReceived, handleDataReceived);
+      room.off(RoomEvent.TranscriptionReceived, handleTranscription);
     };
   }, [room]);
 
