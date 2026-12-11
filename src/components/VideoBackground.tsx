@@ -6,12 +6,14 @@ import Image from "next/image";
 type Props = {
   /** e.g. "/videos/london.mp4" (file may be missing: the poster is shown instead) */
   src: string;
-  /** poster image, e.g. "/images/spa-pool.png" */
+  /** poster image, e.g. "/images/spa-pool.webp" */
   poster: string;
   alt?: string;
   /** true for above-the-fold (hero) posters */
   priority?: boolean;
   className?: string;
+  /** responsive sizes hint for the poster */
+  sizes?: string;
 };
 
 // Network Information API is not in lib.dom yet
@@ -25,7 +27,7 @@ function motionAllowed() {
   return true;
 }
 
-export default function VideoBackground({ src, poster, alt = "", priority, className = "" }: Props) {
+export default function VideoBackground({ src, poster, alt = "", priority, className = "", sizes = "100vw" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -35,9 +37,19 @@ export default function VideoBackground({ src, poster, alt = "", priority, class
 
   // Visibility for play/pause (near the viewport) and mount/unmount (within ~1.5 screens),
   // so only a few decoders are alive at once on mobile.
+  // Hero (priority): only start the video after the page has loaded, so the poster paints first.
+  const [released, setReleased] = useState(!priority);
+  useEffect(() => {
+    if (!priority) return;
+    const go = () => setReleased(true);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, [priority]);
+
   useEffect(() => {
     const el = box.current;
-    if (!el) return;
+    if (!el || !released) return;
     const near = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: "200px 0px" });
     const far = new IntersectionObserver(
       ([e]) => {
@@ -62,7 +74,7 @@ export default function VideoBackground({ src, poster, alt = "", priority, class
       far.disconnect();
       mq.removeEventListener("change", onMq);
     };
-  }, []);
+  }, [released]);
 
   // Pause off-screen, play on-screen (never when motion is not allowed).
   useEffect(() => {
@@ -74,7 +86,17 @@ export default function VideoBackground({ src, poster, alt = "", priority, class
 
   return (
     <div ref={box} className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden={!alt}>
-      <Image src={poster} alt={alt} fill sizes="100vw" priority={priority} className="object-cover" />
+      <Image
+        src={poster}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        decoding="async"
+        className="object-cover"
+      />
       {load && !failed && (
         <video
           ref={video}
@@ -82,7 +104,7 @@ export default function VideoBackground({ src, poster, alt = "", priority, class
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={priority ? "auto" : "none"}
           onCanPlay={() => setReady(true)}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
