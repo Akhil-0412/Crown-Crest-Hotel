@@ -34,7 +34,7 @@ export default function PullToVoiceActivator({ onActivate, isActive }: PullToVoi
     if (typeof window !== "undefined" && "vibrate" in navigator) {
       try {
         navigator.vibrate([30, 40, 30]);
-      } catch (e) {
+      } catch {
         // Ignored if browser permissions restrict haptics
       }
     }
