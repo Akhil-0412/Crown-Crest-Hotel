@@ -154,15 +154,18 @@ export default function PullToVoiceActivator({ onActivate, isActive }: PullToVoi
       {!isActive && (
         <div className="fixed top-1/2 right-0 -translate-y-1/2 z-40 flex items-center select-none pointer-events-auto">
           {/* Right Edge Interactive Pull/Swipe Tab */}
-          <motion.div
+          <motion.button
+            type="button"
+            aria-label="Talk to Olivia, the voice concierge"
+            onClick={onActivate}
             onPointerDown={handlePointerDown}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             whileHover={{ scale: 1.05, x: -4 }}
-            className="flex items-center gap-2.5 px-4 py-3 rounded-l-2xl bg-zinc-900/90 border-l border-y border-zinc-800 backdrop-blur-xl shadow-2xl text-xs font-semibold text-zinc-300 hover:text-amber-400 cursor-grab active:cursor-grabbing group shadow-[0_0_25px_rgba(0,0,0,0.5)]"
+            className="flex items-center gap-2.5 px-4 py-3 rounded-l-2xl glass text-xs font-semibold text-zinc-200 hover:text-gold-soft cursor-grab active:cursor-grabbing group [touch-action:pan-y]"
           >
             <div className="relative w-6 h-6 flex items-center justify-center">
-              <svg className="w-6 h-6 transform -rotate-90">
+              <svg aria-hidden="true" className="w-6 h-6 transform -rotate-90">
                 <circle
                   cx="12"
                   cy="12"
@@ -188,10 +191,10 @@ export default function PullToVoiceActivator({ onActivate, isActive }: PullToVoi
               <ChevronLeft className="w-3.5 h-3.5 text-amber-500 absolute group-hover:-translate-x-0.5 transition-transform" />
             </div>
 
-            <span className="tracking-wide uppercase text-[11px] font-medium hidden sm:inline">
-              {isDragging && swipeProgress > 0 ? `Release (${progressPercent}%)` : "Drag to Speak"}
+            <span className="tracking-wide text-xs font-medium hidden sm:inline">
+              {isDragging && swipeProgress > 0 ? `Release (${progressPercent}%)` : "Drag to speak"}
             </span>
-          </motion.div>
+          </motion.button>
 
           {/* Active Swipe Progress Ring Overlay */}
           <AnimatePresence>
@@ -238,7 +241,7 @@ export default function PullToVoiceActivator({ onActivate, isActive }: PullToVoi
                   </div>
                 </div>
 
-                <span className="text-xs font-semibold tracking-widest text-amber-400 uppercase bg-zinc-900/90 px-3 py-1 rounded-full border border-zinc-800">
+                <span className="text-xs font-semibold tabular-nums text-gold-soft glass px-3 py-1 rounded-full">
                   {progressPercent}%
                 </span>
               </motion.div>

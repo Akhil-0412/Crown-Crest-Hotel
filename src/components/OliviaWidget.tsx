@@ -58,7 +58,7 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
           animate={{ opacity: 1, scale: 1, backdropFilter: "blur(32px)" }}
           exit={{ opacity: 0, scale: 0.9, backdropFilter: "blur(0px)" }}
           transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          className="fixed inset-0 z-[100] bg-zinc-950/95 flex flex-col items-center justify-between p-8 md:p-12 overflow-hidden select-none"
+          role="dialog" aria-modal="true" aria-label="Olivia voice concierge" className="fixed inset-0 z-[100] bg-[radial-gradient(ellipse_at_50%_30%,rgba(201,162,79,0.12),transparent_60%)] bg-ink/90 flex flex-col items-center justify-between p-8 md:p-12 overflow-hidden select-none"
         >
           {/* Top Bar Navigation */}
           <div className="w-full max-w-4xl flex items-center justify-between z-20">
@@ -67,8 +67,8 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500" />
               </span>
-              <span className="text-xs font-semibold tracking-widest text-zinc-300 uppercase">
-                Olivia Voice Assistant
+              <span className="text-sm font-medium tracking-wide text-zinc-200">
+                Olivia, voice concierge
               </span>
             </div>
 
@@ -76,9 +76,10 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
               variant="ghost"
               size="icon"
               onClick={handleClose}
-              className="rounded-full h-11 w-11 bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800/80 transition-colors"
+              aria-label="Close voice concierge"
+              className="glass rounded-full h-11 w-11 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
 
@@ -87,8 +88,8 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
             {error ? (
               <div className="text-center space-y-4">
                 <p className="text-red-400 text-lg font-medium">{error}</p>
-                <Button onClick={connectToOlivia} variant="outline" className="border-zinc-700 text-zinc-200">
-                  Retry Connection
+                <Button onClick={connectToOlivia} variant="glass" size="xl">
+                  Try Again
                 </Button>
               </div>
             ) : connecting ? (
@@ -99,7 +100,7 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
                   </div>
                 </div>
                 <p className="text-zinc-400 font-light text-xl tracking-wide animate-pulse">
-                  Initializing Voice Channel...
+                  Connecting to Olivia…
                 </p>
               </div>
             ) : token ? (
@@ -118,8 +119,8 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
           </div>
 
           {/* Footer Guidance */}
-          <div className="z-20 text-center text-xs text-zinc-500 tracking-wider uppercase">
-            Hands-free voice booking powered by Crown & Crest AI
+          <div className="z-20 text-center text-xs text-zinc-400 tracking-wide">
+            Hands-free voice booking with Olivia, the Crown & Crest concierge
           </div>
         </motion.div>
       )}
@@ -214,11 +215,11 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
         <motion.div
           animate={{ scale: 1 + audioLevel * 0.1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="relative z-10 w-36 h-36 rounded-full bg-zinc-900 border border-amber-500/40 flex items-center justify-center shadow-[0_0_60px_rgba(245,158,11,0.25)] backdrop-blur-xl"
+          className="relative z-10 w-36 h-36 glass-strong rounded-full flex items-center justify-center shadow-[0_0_60px_rgba(201,162,79,0.3)]"
         >
           <div className="flex flex-col items-center gap-1 text-amber-500">
             <Sparkles className="w-8 h-8 animate-pulse" />
-            <span className="text-[10px] font-semibold tracking-widest uppercase text-amber-400/80">Listening</span>
+            <span className="text-xs font-medium tracking-wide text-amber-300">Listening</span>
           </div>
         </motion.div>
       </div>
@@ -230,7 +231,7 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-sm font-medium text-amber-400/90 italic bg-amber-950/40 px-4 py-2 rounded-full border border-amber-500/20 max-w-lg"
+            className="text-sm font-medium text-gold-soft italic glass px-4 py-2 rounded-full max-w-lg"
           >
             &ldquo;{userCaption}&rdquo;
           </motion.p>
@@ -252,7 +253,7 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
       <div className="flex items-center gap-4 mt-4 z-20">
         <TrackToggle
           source={Track.Source.Microphone}
-          className="bg-zinc-900 data-[state=on]:bg-amber-500 data-[state=on]:text-zinc-950 hover:bg-zinc-800 text-zinc-200 px-6 py-3 rounded-full flex items-center gap-2 border border-zinc-800 transition-all font-medium text-sm shadow-xl"
+          className="glass data-[state=on]:bg-gold data-[state=on]:text-ink hover:bg-white/10 text-zinc-100 px-6 py-3 rounded-full flex items-center gap-2 transition-colors font-medium text-sm"
         >
           Microphone
         </TrackToggle>
@@ -260,7 +261,7 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
         <Button
           variant="destructive"
           onClick={onClose}
-          className="px-6 py-3 rounded-full flex items-center gap-2 bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-800/50 text-sm font-medium transition-all shadow-xl"
+          className="px-6 py-3 rounded-full flex items-center gap-2 glass text-red-200 hover:bg-red-500/20 text-sm font-medium transition-colors"
         >
           <X className="h-4 w-4" /> End Session
         </Button>
