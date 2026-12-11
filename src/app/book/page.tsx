@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { createBookingAction } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,14 +34,29 @@ const ROOM_LABELS: Record<string, string> = {
 };
 
 export default function BookPage() {
+  return (
+    <Suspense fallback={null}>
+      <BookForm />
+    </Suspense>
+  );
+}
+
+function BookForm() {
+  const params = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [successData, setSuccessData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMode, setAlertMode] = useState<"confirm" | "error_90_days">("confirm");
   const [pendingFormData, setPendingFormData] = useState<FormData | null>(null);
-  const [branch, setBranch] = useState<string>("");
-  const [room, setRoom] = useState<string>("");
+  const [branch, setBranch] = useState<string>(() => {
+    const q = params.get("branch") ?? "";
+    return q in BRANCH_LABELS ? q : "";
+  });
+  const [room, setRoom] = useState<string>(() => {
+    const q = params.get("room") ?? "";
+    return q in ROOM_LABELS ? q : "";
+  });
 
   const ROOM_PRICES: Record<string, Record<string, number>> = {
     london: { standard_twin: 120, deluxe_double: 180, executive_suite: 350 },
@@ -59,6 +75,7 @@ export default function BookPage() {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
       if (diffDays > 90) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- derived validation
         setError("For bookings more than 90 days, please contact the hotel receptionist.");
       } else if (c <= a) {
         setError("Check-out date must be after check-in date.");

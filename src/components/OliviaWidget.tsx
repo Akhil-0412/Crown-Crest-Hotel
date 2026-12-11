@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
-import { LiveKitRoom, RoomAudioRenderer, TrackToggle, useRoomContext, useTranscriptions } from "@livekit/components-react";
-import { Track, RoomEvent, Room } from "livekit-client";
-import { Mic, MicOff, X, Volume2, Sparkles } from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
+import { LiveKitRoom, RoomAudioRenderer, TrackToggle, useRoomContext } from "@livekit/components-react";
+import { Track, RoomEvent } from "livekit-client";
+import { X, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -40,6 +40,7 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
 
   useEffect(() => {
     if (isOpen && !token && !connecting) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- connect on open
       connectToOlivia();
     }
   }, [isOpen, token, connecting, connectToOlivia]);
@@ -130,7 +131,6 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
 function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
   const room = useRoomContext();
   const [audioLevel, setAudioLevel] = useState(0.3);
-  const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Live Captions state
   const [userCaption, setUserCaption] = useState("");
@@ -192,6 +192,7 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
         <svg className="absolute inset-0 w-full h-full transform -rotate-90">
           {Array.from({ length: 24 }).map((_, i) => {
             const angle = (i * 360) / 24;
+            // eslint-disable-next-line react-hooks/purity -- intentional time-based animation
             const barHeight = 8 + Math.sin(Date.now() * 0.005 + i) * 12 * audioLevel;
             return (
               <line
@@ -231,7 +232,7 @@ function VoiceInterfaceContent({ onClose }: { onClose: () => void }) {
             animate={{ opacity: 1, y: 0 }}
             className="text-sm font-medium text-amber-400/90 italic bg-amber-950/40 px-4 py-2 rounded-full border border-amber-500/20 max-w-lg"
           >
-            "{userCaption}"
+            &ldquo;{userCaption}&rdquo;
           </motion.p>
         )}
 
