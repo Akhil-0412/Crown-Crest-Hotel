@@ -25,6 +25,17 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+# shortcut: the HF Space is stuck on ZeroGPU hardware, which refuses to start without a
+# @spaces.GPU function; this no-op satisfies it. Remove if the Space moves to CPU hardware.
+try:
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_noop():
+        return None
+except ImportError:
+    pass
+
 from src.database import init_db
 from src.lock_scheduler import lock_expiry_daemon
 from src.payment_portal import payment_routes
