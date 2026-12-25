@@ -24,6 +24,11 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
       const roomName = `room-${Math.random().toString(36).substring(7)}`;
       const res = await fetch(`/api/livekit?room=${roomName}&username=Guest`);
 
+      if (res.status === 429) { // Vercel Firewall rule: 5 calls per visitor every 10 minutes
+        setError("You've started a few calls in a short time. Please wait ten minutes, or book online.");
+        return;
+      }
+
       if (!res.ok) {
         throw new Error("Failed to connect to Olivia");
       }
