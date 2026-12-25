@@ -581,16 +581,16 @@ async def create_booking(
     checkout = arrival + datetime.timedelta(days=payload.nights)
     
     confirmation = (
-        f"[LOCKED] Booking Locked for 24 hours!\\n"
-        f"  Reference     : {booking_ref}\\n"
-        f"  Guest         : {payload.guest_full_name}\\n"
-        f"  Hotel         : Crown & Crest {payload.branch.title()}\\n"
-        f"  Room          : {label}\\n"
-        f"  Check-in      : {payload.arrival_date}\\n"
-        f"  Check-out     : {checkout}\\n"
-        f"  Duration      : {payload.nights} night(s)\\n"
-        f"  Total Cost    : £{total_cost} (£{room_info['price_gbp']}/night)\\n"
-        f"  Status        : LOCKED\\n"
+        f"[LOCKED] Booking Locked for 24 hours!\n"
+        f"  Reference     : {booking_ref}\n"
+        f"  Guest         : {payload.guest_full_name}\n"
+        f"  Hotel         : Crown & Crest {payload.branch.title()}\n"
+        f"  Room          : {label}\n"
+        f"  Check-in      : {payload.arrival_date}\n"
+        f"  Check-out     : {checkout}\n"
+        f"  Duration      : {payload.nights} night(s)\n"
+        f"  Total Cost    : £{total_cost} (£{room_info['price_gbp']}/night)\n"
+        f"  Status        : LOCKED\n"
         f"IMPORTANT: Payment must be completed within 24 hours to confirm the booking."
     )
     return confirmation
