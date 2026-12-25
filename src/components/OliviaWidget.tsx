@@ -39,14 +39,15 @@ export default function OliviaWidget({ isOpen, onClose }: OliviaWidgetProps) {
   }, []);
 
   useEffect(() => {
-    if (isOpen && !token && !connecting) {
+    if (isOpen && !token && !connecting && !error) { // after a failure, wait for "Try Again"
       // eslint-disable-next-line react-hooks/set-state-in-effect -- connect on open
       connectToOlivia();
     }
-  }, [isOpen, token, connecting, connectToOlivia]);
+  }, [isOpen, token, connecting, error, connectToOlivia]);
 
   const handleClose = () => {
     setToken("");
+    setError(null);
     onClose();
   };
 

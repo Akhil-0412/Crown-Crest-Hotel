@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Check, Clock, MapPin, Star, Wifi } from "lucide-react";
+import RoyalReveal from "@/components/RoyalReveal";
 import VideoBackground from "@/components/VideoBackground";
 import { SiteFooter, SiteNav } from "@/components/SiteChrome";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,35 +87,54 @@ function SectionHead({ title, children, align = "left" }: { title: string; child
   );
 }
 
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (iso: string, n: number) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return isoDay(new Date(y, m - 1, d + n));
+};
+
+/** Reception desk: a warm ivory card, the brightest thing on the dusk photograph. */
 function BookingBar() {
-  const field = "glass-field h-12 w-full rounded-xl px-3.5 text-base text-ivory [color-scheme:dark]";
+  const [minArrival, setMinArrival] = useState("");
+  const [arrival, setArrival] = useState("");
+  // Same 7-day notice as the booking page. Set after mount so server HTML and client agree.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only date
+    setMinArrival(addDays(isoDay(new Date()), 7));
+  }, []);
+
+  const field = "h-12 w-full min-w-0 rounded-xl border border-[#8a7a5c] bg-white/70 px-3 text-base text-[#1f1810] [color-scheme:light] transition-colors hover:border-gold-deep";
+  const label = "mb-1 block text-sm font-medium text-[#5b4d35]";
+  const from = arrival || minArrival;
   return (
-    <form action="/book" method="get" className="glass mx-auto grid w-full max-w-4xl gap-3 rounded-3xl p-3 text-left sm:grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end md:rounded-full md:p-3 md:pl-6">
-      <label className="block">
-        <span className="mb-1 block text-sm text-zinc-300">Resort</span>
-        <select name="branch" defaultValue="" className={cn(field, "bg-[#14171c]")}>
+    <form action="/book" method="get" className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-3 rounded-3xl border border-gold-soft bg-ivory p-4 text-left shadow-[0_30px_80px_-20px_rgb(201_162_79/0.45)] md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end md:p-5">
+      <label className="col-span-2 block md:col-span-1">
+        <span className={label}>Resort</span>
+        <select name="branch" defaultValue="" className={field}>
           <option value="">Any resort</option>
           <option value="london">London</option>
           <option value="manchester">Manchester</option>
           <option value="edinburgh">Edinburgh</option>
         </select>
       </label>
-      <label className="block">
-        <span className="mb-1 block text-sm text-zinc-300">Check-in</span>
-        <input name="arrival" type="date" className={field} />
+      <label className="block min-w-0">
+        <span className={label}>Check-in</span>
+        <input name="arrival" type="date" min={minArrival || undefined} onChange={(e) => setArrival(e.target.value)} className={field} />
       </label>
-      <label className="block">
-        <span className="mb-1 block text-sm text-zinc-300">Check-out</span>
-        <input name="checkout" type="date" className={field} />
+      <label className="block min-w-0">
+        <span className={label}>Check-out</span>
+        <input name="checkout" type="date" min={from ? addDays(from, 1) : undefined} className={field} />
       </label>
-      <button type="submit" className={cn(buttonVariants({ variant: "gold", size: "xl" }), "h-12 sm:col-span-2 md:col-span-1")}>
-        Check availability
+      <button type="submit" className={cn(buttonVariants({ variant: "gold", size: "xl" }), "col-span-2 h-12 md:col-span-1")}>
+        Continue to booking
       </button>
     </form>
   );
 }
 
 export default function Home() {
+  const [entered, setEntered] = useState(false); // the opening doors have started to part
+  const enter = useCallback(() => setEntered(true), []);
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const heroY = useTransform(heroProgress, [0, 1], ["0%", "18%"]);
@@ -143,12 +163,13 @@ export default function Home() {
         style={{ scaleY }}
       />
 
+      <RoyalReveal onOpen={enter} />
       <SiteNav />
 
       {/* Hero */}
-      <section ref={heroRef} className="relative flex min-h-svh items-center justify-center overflow-hidden">
+      <section ref={heroRef} data-hero className="relative flex min-h-svh items-center justify-center overflow-hidden">
         <motion.div className="absolute inset-0 z-0 will-change-transform" style={{ y: heroY }}>
-          <motion.div className="absolute inset-0" initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.8, ease }}>
+          <motion.div className="absolute inset-0" initial={{ scale: 1.12 }} animate={entered ? { scale: 1 } : undefined} transition={{ duration: 2.6, ease }}>
             <VideoBackground src="/videos/hero-brand.mp4" poster="/images/hero-exterior.webp" alt="Crown & Crest exterior at dusk" priority className="opacity-70" />
           </motion.div>
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-ink/40" />
@@ -156,18 +177,18 @@ export default function Home() {
 
         <motion.div style={{ opacity: heroFade }} className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16 pt-36 text-center">
           <motion.p
-            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.9, ease }}
+            initial={{ opacity: 0, y: 16 }} animate={entered ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.3, duration: 0.9, ease }}
             className="display mb-6 text-2xl italic text-gold-soft md:text-3xl"
           >
             Winter wellness, three cities
           </motion.p>
           <motion.h1
-            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 1.1, ease }}
+            initial={{ opacity: 0, y: 24 }} animate={entered ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.5, duration: 1.1, ease }}
             className="display text-[clamp(3.4rem,11vw,9.5rem)] text-ivory"
           >
             The art of <span className="italic">staying</span> well
           </motion.h1>
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.9, ease }} className="mt-12">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={entered ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.8, duration: 0.9, ease }} className="mt-12">
             <BookingBar />
             <button
               type="button"

@@ -4,6 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, User, X } from "lucide-react";
+import CrestMark from "@/components/CrestMark";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/#about", label: "Experience" },
@@ -12,63 +15,54 @@ const links = [
   { href: "/#dining", label: "Dining" },
 ];
 
+/** Fixed header bar: clear over the hero, solid once the page scrolls. */
 export function SiteNav() {
-  const [solid, setSolid] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    const on = () => setSolid(window.scrollY > 24);
+    const on = () => setScrolled(window.scrollY > 24);
     on();
     window.addEventListener("scroll", on, { passive: true });
     const close = () => setOpen(false);
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("anchor-nav", close);
+    window.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("scroll", on);
       window.removeEventListener("anchor-nav", close);
+      window.removeEventListener("keydown", key);
     };
   }, []);
+  const link = "rounded-full px-4 py-2 text-ivory transition-colors hover:text-gold-soft";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-      <nav
-        aria-label="Primary"
-        className={`glass mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full pl-3 pr-2 transition-[background-color,box-shadow] duration-500 sm:pl-4 ${
-          solid ? "" : "!bg-white/[0.04] !shadow-none"
-        }`}
-      >
-        <Link href="/" className="flex items-center gap-3 rounded-full focus-visible:outline-offset-4" translate="no">
-          <span className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-gold/60">
-            <Image src="/images/logo.webp" alt="" width={40} height={40} className="h-full w-full object-cover" />
-          </span>
-          <span className="display text-2xl font-medium tracking-wide text-ivory">Crown &amp; Crest</span>
+    <header className={cn("fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-500", scrolled || open ? "border-gold/25 bg-ink/95" : "border-transparent bg-gradient-to-b from-ink/80 to-transparent bg-origin-border")}>
+      <nav aria-label="Primary" className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+        <Link href="/" className="flex items-center gap-3 rounded-lg" translate="no">
+          <CrestMark className="h-11 w-11 shrink-0" />
+          <span className="display whitespace-nowrap text-[1.4rem] font-medium tracking-wide text-ivory sm:text-[1.7rem]">Crown &amp; Crest</span>
         </Link>
-        <div className="hidden items-center gap-1 text-sm md:flex">
+        <div className="hidden items-center gap-1 text-[0.95rem] lg:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-4 py-2 text-zinc-200 transition-colors hover:bg-white/10 hover:text-gold-soft">
-              {l.label}
-            </Link>
+            <Link key={l.href} href={l.href} className={link}>{l.label}</Link>
           ))}
-          <Link href="/guest" className="ml-2 flex items-center gap-2 rounded-full border border-gold/50 px-4 py-2 text-gold-soft transition-colors hover:bg-gold/15">
-            <User className="h-4 w-4" aria-hidden="true" /> Guest Portal
+          <Link href="/guest" className={cn(link, "ml-3 flex items-center gap-2")}>
+            <User className="h-4 w-4 text-gold" aria-hidden="true" /> Guest Portal
           </Link>
-          <Link href="/book" className="ml-1 rounded-full bg-gradient-to-b from-[#ecd08a] to-[#b98f3e] px-5 py-2 font-semibold text-[#1a1407] transition-[filter] hover:brightness-110">
-            Book
-          </Link>
+          <Link href="/book" className={cn(buttonVariants({ variant: "gold" }), "ml-2 h-11 px-6 text-[0.95rem]")}>Book a stay</Link>
         </div>
-        <div className="flex items-center gap-2 md:hidden">
-          <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)} className="glass grid h-10 w-10 place-items-center rounded-full text-gold-soft">
-            {open ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link href="/book" className={cn(buttonVariants({ variant: "gold" }), "h-11 px-5")}>Book</Link>
+          <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)} className="grid h-11 w-11 place-items-center rounded-full border border-gold/50 text-gold-soft">
+            {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
-          <Link href="/book" className="rounded-full bg-gradient-to-b from-[#ecd08a] to-[#b98f3e] px-5 py-2.5 text-sm font-semibold text-[#1a1407]">
-            Book
-          </Link>
         </div>
       </nav>
       {open && (
-        <div id="mobile-menu" onClick={() => setOpen(false)} className="glass-strong mx-auto mt-2 max-w-6xl rounded-3xl p-3 md:hidden">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="block rounded-2xl px-4 py-3 text-lg text-ivory hover:bg-white/10">{l.label}</Link>
+        <div id="mobile-menu" onClick={() => setOpen(false)} className="border-t border-gold/20 px-4 py-3 lg:hidden">
+          {[...links, { href: "/guest", label: "Guest Portal" }].map((l) => (
+            <Link key={l.href} href={l.href} className="display block rounded-xl px-3 py-2.5 text-3xl text-ivory hover:text-gold-soft">{l.label}</Link>
           ))}
-          <Link href="/guest" className="block rounded-2xl px-4 py-3 text-lg text-gold-soft hover:bg-white/10">Guest Portal</Link>
         </div>
       )}
     </header>
@@ -81,6 +75,7 @@ export function SiteFooter() {
       <div className="gold-rule absolute inset-x-0 top-0" />
       <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
+          <CrestMark className="mb-4 h-14 w-14" />
           <p className="display text-4xl text-ivory" translate="no">Crown &amp; Crest</p>
           <p className="mt-4 max-w-xs text-zinc-400">
             Five-star winter wellness stays in London, Manchester and Edinburgh.
